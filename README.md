@@ -1,5 +1,5 @@
 # NOEIRA · First Light
-0.1.0-dev · Stage 00 · Offline standalone 3D blockout.
+0.1.0-dev · Stage 01 · Offline standalone 3D blockout.
 
 Use [Godot 4.7.2 stable](https://github.com/godotengine/godot/releases/tag/4.7.2-stable)
 (standard editor, official build ed1daf0bf). Verify the archive against the
@@ -17,8 +17,15 @@ The check runs headless import, three startup iterations and a scene test.
 Run the last check separately with
 `godot --headless --path . --script res://tests/run_tests.gd`.
 In the editor open project.godot and press F5. Close the standalone window
-using the OS close control. The view is fixed. No interaction or host integration yet.
+using the OS close control. No host integration yet.
 
 Compatibility renderer (OpenGL). Room origin at floor center, +Y up, -Z toward
 the skyline, one unit per meter. See [status](docs/STATUS.md) for evidence
 and platform limits. Export presets belong to stage 08.
+
+## Controls
+Press F1 or click Controls. Choose Room or Desk, optionally toggle camera
+drift and set mouse sensitivity. Tab navigates controls. Enter activates
+the focused button (Explore on opening). In Explore use physical WASD and
+mouse look. Esc or focus loss releases the pointer and returns to the
+selected view. F1 also returns and opens controls. Quit closes the app.

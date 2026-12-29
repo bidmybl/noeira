@@ -1,10 +1,10 @@
 # First Light execution status
-Stage 00 complete locally. Prototype only. Later stages require approval.
+Stage 01 implemented. Prototype only. Later stages require approval.
 
 | Stage | Status | Last evidence |
 |---|---|---|
 | 00 Bootstrap | PASS | Local FL-01 and FL-13 foundation, see below |
-| 01 Runtime | TODO | — |
+| 01 Runtime | PASS automated | Physical input pending |
 | 02 First World | TODO | — |
 | 03 Environment | TODO | — |
 | 04 Objects | TODO | — |
@@ -64,3 +64,32 @@ Commits: docs: import First Light project kit and concept reference,
 chore: bootstrap Godot project with Horizon Apartment blockout,
 ci: validate Godot startup and scene initialization.
 Next: codex/01_RUNTIME.md only after explicit authorization.
+
+## 2026-12-29 · Stage 01 · Runtime
+
+Stage 00 revalidated and pushed to feat/first-light at ec293fc.
+FL-03 automated PASS, manual pending. FL-02/09 foundations only.
+WorldDescriptor owns scene, presets and horizontal bounds. AppController
+keeps one camera and one room. Creator state has no UI until stage 04.
+Fixed-height walking at 1.6 m, 2.2 m/s, vertical FOV 62 degrees. Axis sweeps
+with 28 cm clearance on each side block furniture and window crossings.
+Desk to sofa horizontal gap 1.725 m leaves 1.165 m for the camera center.
+Update footprints when changing furniture. No new runtime assets.
+
+- PASS — python3 tools/check.py, Godot 4.7.2 Debian 13. Import, startup,
+  scene initialization and 31 runtime checks including movement, transitions,
+  drift, room identity, camera count, bounds, Esc and focus recovery.
+- PASS — DISPLAY=:92 godot --path . --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
+  (Xvfb, Mesa llvmpipe Compatibility, 1280×720, 34 checks). Injected viewport
+  events and focus notification, checked captured/visible mouse modes.
+  Inspected user://desk.png and user://panel.png in temporary XDG data.
+  Corrected transposed preset bases after visual review and added a monitor
+  frustum check. Confirmed desk framing and room menu on rerun.
+- NOT RUN — physical keyboard, mouse, GPU, Windows/Fedora and remote CI.
+  On desktop run godot --path . and follow README. Walk against walls,
+  desk and sofa, Alt-Tab while holding W, release W outside and return.
+  Verify free pointer, stationary reentry, then Esc and F1 recovery.
+
+Commits: feat: implement world runtime and camera modes,
+test: verify navigation and document runtime controls.
+Next: codex/02_FIRST_WORLD.md pending approval.
