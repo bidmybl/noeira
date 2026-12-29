@@ -107,9 +107,24 @@ func test_runtime(app: AppController) -> void:
     check(app.controls.panel_open(), "F1 failed")
     check(app.controls.panel.get_global_rect().end.y <= 720, "Controls exceed 720p")
     await snapshot("panel")
+    if graphical and "--capture" in OS.get_cmdline_user_args():
+        var original := root.size
+        root.size = Vector2i(1280,720)
+        await process_frame
+        await snapshot("small")
+        check(root.size == Vector2i(1280,720) and app.controls.panel.get_global_rect().end.y < 720, "Resize")
+        var settings := app.controls.find_children("*","Button",true,false)
+        for item in settings:
+            if item.text == "Settings":
+                item.pressed.emit()
+        await snapshot("settings")
+        root.size = original
+        await process_frame
+        app.controls.explore.grab_focus()
     key(KEY_ENTER)
     key(KEY_ENTER, false)
     check(app.mode == immersive and not app.controls.visible, "Explore failed")
+    check(Engine.max_fps == 60, "Explore cap")
     if graphical:
         check(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, "Mouse not captured")
     check(not app.select_view(1), "Preset during walk")
@@ -130,6 +145,17 @@ func test_runtime(app: AppController) -> void:
     key(KEY_A)
     app.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
     check(app.mode == ambient and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Focus loss")
+    check(app.inactive and Engine.max_fps == 5 and not app.atmosphere.is_processing(), "Inactive power")
+    app.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+    check(Engine.max_fps == 30 and app.atmosphere.is_processing(), "Restore power")
+    app.set_quality(0)
+    check(not app.get_node("Skylight").shadow_enabled and app.atmosphere.drops.multimesh.visible_instance_count == 400, "Low quality")
+    app.set_quality(2)
+    check(app.get_viewport().msaa_3d == Viewport.MSAA_2X, "High quality")
+    app.set_quality(1)
+    app.set_cap(15)
+    check(Engine.max_fps == 15, "Low cap")
+    app.set_cap(30)
     check(app.switch_mode(immersive) and app.switch_mode(creator), "Creator transition")
     check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Creator captured pointer")
     check(app.switch_mode(immersive), "Creator exit")

@@ -1,5 +1,5 @@
 # NOEIRA · First Light
-0.1.0-dev · Stage 04 · Horizon Apartment · Offline 3D prototype.
+0.1.0-dev · Stage 05 · Horizon Apartment · Offline 3D prototype.
 
 Use [Godot 4.7.2 stable](https://github.com/godotengine/godot/releases/tag/4.7.2-stable)
 (standard editor, official build ed1daf0bf). Verify the archive against the
@@ -41,7 +41,7 @@ With a graphical display, capture the test views to Godot's user:// directory:
 godot --resolution 1920x1080 --path . --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
 ```
 
-## Stage 04 · Environment
+## Stage 05 · Environment
 
 [Руководство по ручной проверке](docs/MANUAL_TEST_RU.md)
 
@@ -61,3 +61,8 @@ type or select an existing item. Click the tabletop to move the preview,
 use Q/E to rotate, choose tint and enable or disable its compatible action.
 Apply commits the edit. Delete asks for confirmation. Esc discards a preview.
 Aim at a lamp, screen, clock, window or placed item in Explore and press E.
+
+Settings offers Ambient 15/30 FPS and Low (400 rain streaks, no shadows),
+Medium (1000 with shadows), High (1800 with shadows and 2× MSAA). Explore
+targets 60. F11 toggles fullscreen. Esc exits fullscreen. Unfocused windows
+request 5 FPS and stop weather updates.

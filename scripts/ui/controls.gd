@@ -1,6 +1,7 @@
 extends VBoxContainer
 
 const LABELS := {
+    "scene": "Atmosphere", "prefs": "Settings",
     "reset": "Reset world", "creator": "Creator",
     "open": "Controls   F1", "enter": "Explore   ·   WASD + mouse   ·   Esc to return",
     "room": "Room", "desk": "Desk", "drift": "Camera drift",
@@ -24,41 +25,69 @@ func button(parent: Control, key: String, action: Callable) -> Button:
 func setup(app: AppController) -> void:
     button(self, "open", func(): show_panel(not panel.visible))
     add_child(panel)
-    var style := StyleBoxFlat.new()
-    style.bg_color = Color("191b28ef")
-    style.set_corner_radius_all(8)
-    style.set_content_margin_all(14)
-    panel.add_theme_stylebox_override("panel", style)
     var column := VBoxContainer.new()
     column.add_theme_constant_override("separation", 8)
     panel.add_child(column)
     var title := Label.new()
     title.text = app.world.display_name
+    title.add_theme_font_size_override("font_size",19)
+    title.add_theme_color_override("font_color",Color("ffdaac"))
     column.add_child(title)
     var row := HBoxContainer.new()
     column.add_child(row)
     for index in 2:
         var choice := button(row, ["room", "desk"][index], app.select_view.bind(index))
         choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    add_climate(column, app.climate)
+    var pages := HBoxContainer.new()
+    column.add_child(pages)
+    var scene := VBoxContainer.new()
+    var prefs := VBoxContainer.new()
+    column.add_child(scene)
+    column.add_child(prefs)
+    prefs.add_theme_constant_override("separation",7)
+    prefs.hide()
+    button(pages,"scene",func():
+        prefs.hide()
+        scene.show()).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    button(pages,"prefs",func():
+        scene.hide()
+        prefs.show()).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    add_climate(scene, app.climate)
+    var detail := HBoxContainer.new()
+    prefs.add_child(detail)
+    var quality := OptionButton.new()
+    for name in ["Low","Medium","High"]:
+        quality.add_item("Quality   ·   " + name)
+    quality.select(app.quality)
+    quality.item_selected.connect(app.set_quality)
+    detail.add_child(quality)
+    var cap := OptionButton.new()
+    for value in [15,30]:
+        cap.add_item("Ambient   ·   %d FPS" % value)
+    cap.select(0 if app.cap == 15 else 1)
+    cap.item_selected.connect(func(i: int): app.set_cap([15,30][i]))
+    detail.add_child(cap)
     var drift := CheckButton.new()
     drift.text = LABELS.drift
     drift.button_pressed = app.drift
     drift.toggled.connect(func(enabled: bool): app.drift = enabled)
     drift.disabled = app.climate.reduced
     drift.toggled.connect(app.dirty.unbind(1))
-    column.add_child(drift)
+    prefs.add_child(drift)
     app.climate.settings_changed.connect(func(model: EnvironmentController): drift.disabled = model.reduced)
     var label := Label.new()
     label.text = LABELS.speed
-    column.add_child(label)
+    prefs.add_child(label)
     var speed := HSlider.new()
     speed.min_value = 1
     speed.max_value = 10
     speed.value = app.sensitivity * 2000
     speed.value_changed.connect(func(value: float): app.sensitivity = value / 2000)
     speed.value_changed.connect(app.dirty.unbind(1))
-    column.add_child(speed)
+    prefs.add_child(speed)
+    var fullscreen := Label.new()
+    fullscreen.text = "F11   ·   Fullscreen"
+    prefs.add_child(fullscreen)
     explore = button(column, "enter", app.switch_mode.bind(AppController.Mode.IMMERSIVE))
     button(column, "creator", func():
         app.switch_mode(AppController.Mode.IMMERSIVE)
@@ -83,6 +112,7 @@ func panel_open() -> bool:
 
 func show_panel(open: bool) -> void:
     panel.visible = open
+    get_child(0).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
     if open:
         explore.grab_focus()
     else:

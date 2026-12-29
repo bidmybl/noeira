@@ -23,13 +23,15 @@ func run() -> void:
         app.climate.select(&"night")
         app.climate.set_rain(true)
         app.sensitivity = 0.003
+        app.set_cap(15)
+        app.set_quality(0)
         reg.dispatch("shade","ToggleBlind")
         reg.put(ObjectRegistry.make("prop_1", "Clock", Vector2(-1.6,-2.23)))
         app.switch_mode(AppController.Mode.IMMERSIVE)
         # Exit while the debounce timer is pending.
     else:
         if not (app.preset == 1 and app.climate.hour == 23 and app.climate.raining
-                and reg.blind and reg.items.has("prop_1") and app.sensitivity == 0.003
+                and app.cap == 15 and app.quality == 0 and reg.blind and reg.items.has("prop_1") and app.sensitivity == 0.003
                 and app.mode == AppController.Mode.AMBIENT_STANDALONE):
             push_error("Restart did not restore expected safe state")
             quit(1)

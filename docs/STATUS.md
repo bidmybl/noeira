@@ -8,7 +8,7 @@ Stage 03 implemented, visual feedback pending. Prototype only. Later stages requ
 | 02 First World | Review | Automated PASS, see captures below |
 | 03 Environment | PASS automated | FL-04 and FL-05, desktop feedback pending |
 | 04 Objects | PASS automated | Creator, backup and restart |
-| 05 Shell | TODO | — |
+| 05 Shell | PASS automated | Theme, resize, quality, power |
 | 06 Audio | TODO | — |
 | 07 Desktop | TODO | — |
 | 08 Release | TODO | — |
@@ -157,3 +157,12 @@ warnings expected for corrupt and future schema fixtures. PASS DISPLAY=:92
 godot --resolution 1920x1080 --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
 (94 checks, Xvfb llvmpipe). Inspected user://creator.png and interact.png.
 Physical desktop input NOT RUN. Next: shell and quality.
+
+## Stage 05 · FL-09/12 controls
+
+PASS python3 tools/check.py (90 checks and write/read/reset) plus Stage 04
+capture command (103 checks). Compared /tmp/before5.png with user://panel.png,
+small.png and settings.png at 1920×1080 and 1280×720. Tabs fit. Tested F1,
+Enter, Esc, focus release, inactive 5 FPS setting and restoration, presets
+and 15/30/60 limits. These are configuration checks, not measured FPS.
+Desktop occlusion detection unavailable. Next: opt-in signal visualization.

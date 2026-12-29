@@ -18,6 +18,8 @@ var objects := WorldObjects.new()
 var creator := CreatorPanel.new()
 var store := StateStore.new()
 var defaults: Dictionary
+var atmosphere := preload("res://scripts/world/atmosphere.gd").new()
+var inactive := false
 var quality := 1
 var cap := 30
 var save_timer := Timer.new()
@@ -31,7 +33,6 @@ func _ready() -> void:
     var room := world.entry_scene.instantiate() as Node3D
     add_child(room)
     climate.select(world.atmosphere)
-    var atmosphere := preload("res://scripts/world/atmosphere.gd").new()
     add_child(atmosphere)
     atmosphere.setup(climate, room)
     add_child(objects)
@@ -48,6 +49,14 @@ func _ready() -> void:
     save_timer.timeout.connect(flush)
     objects.registry.edited.connect(dirty)
     climate.settings_changed.connect(dirty.unbind(1))
+    var style := preload("res://scripts/ui/world_theme.gd").new()
+    controls.theme = style
+    creator.theme = style
+    mode_changed.connect(update_limit.unbind(1))
+    get_window().min_size = Vector2i(850,640)
+    update_limit()
+    set_quality(quality)
+    save_timer.stop()
     controls.setup(self)
     $Overlay.add_child(creator)
     creator.setup(self)
@@ -103,7 +112,9 @@ func recover() -> void:
 
 func _notification(what: int) -> void:
     if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and is_node_ready():
-        recover()
+        set_inactive(true)
+    elif what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN] and is_node_ready():
+        set_inactive(false)
 
 
 func dirty() -> void:
@@ -131,6 +142,11 @@ func _exit_tree() -> void:
 
 func _input(event: InputEvent) -> void:
     if event is InputEventKey and not event.echo:
+        if event.pressed and event.keycode == KEY_F11:
+            var win := get_window()
+            win.mode = Window.MODE_WINDOWED if win.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+        if event.pressed and event.keycode == KEY_ESCAPE and get_window().mode == Window.MODE_FULLSCREEN:
+            get_window().mode = Window.MODE_WINDOWED
         if event.pressed and event.keycode in [KEY_ESCAPE, KEY_F1]:
             if mode != Mode.AMBIENT_STANDALONE:
                 recover()
@@ -164,9 +180,36 @@ func _process(delta: float) -> void:
         objects.guide(view, delta)
     if mode != Mode.AMBIENT_STANDALONE or (_transition and _transition.is_running()):
         return
-    if drift and not climate.reduced:
+    if drift and not climate.reduced and not inactive:
         _phase += delta * 0.35
         view.transform = world.views[preset]
         view.rotation.y += sin(_phase) * 0.009
     elif _phase != 0.0:
         _restore_view()
+
+
+func set_quality(level: int) -> void:
+    quality = clampi(level,0,2)
+    $Skylight.shadow_enabled = quality > 0
+    objects.room.get_node("DeskLamp/Pool").shadow_enabled = quality > 0
+    atmosphere.drops.multimesh.visible_instance_count = [400,1000,1800][quality]
+    get_viewport().msaa_3d = Viewport.MSAA_2X if quality == 2 else Viewport.MSAA_DISABLED
+    dirty()
+
+
+func set_cap(value: int) -> void:
+    cap = 15 if value == 15 else 30
+    update_limit()
+    dirty()
+
+
+func update_limit() -> void:
+    Engine.max_fps = 5 if inactive else (60 if mode == Mode.IMMERSIVE else cap)
+
+
+func set_inactive(value: bool) -> void:
+    inactive = value
+    if inactive:
+        recover()
+    atmosphere.set_process(not inactive)
+    update_limit()
