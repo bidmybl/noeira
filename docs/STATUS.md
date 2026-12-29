@@ -1,5 +1,5 @@
 # First Light execution status
-Stage 03 implemented, visual feedback pending. Prototype only. Later stages require approval.
+Stages 00–08 assessed. Standalone prototype. Physical desktop and GPU checks pending.
 
 | Stage | Status | Last evidence |
 |---|---|---|
@@ -11,7 +11,7 @@ Stage 03 implemented, visual feedback pending. Prototype only. Later stages requ
 | 05 Shell | PASS automated | Theme, resize, quality, power |
 | 06 Audio | PASS test signal | Real loopback unavailable |
 | 07 Desktop | Standalone only | Physical FL-11 NOT RUN |
-| 08 Release | TODO | — |
+| 08 Release | Prototype | See RELEASE.md for FL-01 through FL-14 |
 
 ## Assumptions/decision log
 - A01: First world = Horizon Apartment, stylized realism; proposed, easy to revise.
@@ -183,3 +183,28 @@ res://tests/run_tests.gd (104 checks). Unsupported provider and simulated
 lifecycle only. No physical Windows session or explicit native opt-in.
 See DESKTOP.md for adapter plan and physical gates. Fedora NOT RUN.
 Next: release assessment.
+
+## Stage 08 · First Light 0.1.0-dev · Standalone prototype
+
+See [release checklist](RELEASE.md) for all FL gates, timings, open
+platform checks and export results. Commits 05f2530 (objects), 202f1e8
+(shell), 94d8b60 (audio), aa7551e (host). Stage 08 includes export presets,
+the idle redraw fix and stricter validation. Opening a delete dialog used
+to trigger window focus recovery and could crash Godot. Modal focus is
+now distinct from application focus loss. Added a dialog regression test.
+
+- PASS — git checkout-index --all --prefix="$temp/" into an empty directory
+  then python3 tools/check.py. Clean import, start, 117 runtime checks,
+  separate restart write/read and reset.
+- PASS — DISPLAY=:92 godot --resolution 1920x1080 --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
+  (131 checks). Reviewed both views, light, weather, interactions, editor
+  and resized UI. Current JPEG evidence in docs/screenshots/ including
+  blue-hour.jpg, desk.jpg, creator.jpg, interact.jpg and settings.jpg.
+- PASS sampling — DISPLAY=:92 godot --resolution 1920x1080 --audio-driver Dummy --script res://tests/performance.gd
+  plus repeat with -- --inactive-only. Software interactive rates FAIL,
+  physical GPU metrics NOT RUN. Idle redraws reduced from 139 to 1 in 60s.
+- PASS both x86_64 exports, Linux graphical smoke and archive verification.
+  Physical Windows, Fedora, native shell host and system loopback NOT RUN.
+  Binaries supplied separately. Branch pushes authorized by user.
+  No release published or tagged.
+- Next: physical checks and visual feedback per MANUAL_TEST_RU.md.

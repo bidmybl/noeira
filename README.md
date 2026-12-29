@@ -1,74 +1,85 @@
 # NOEIRA · First Light
-0.1.0-dev · Stage 05 · Horizon Apartment · Offline 3D prototype.
 
-Use [Godot 4.7.2 stable](https://github.com/godotengine/godot/releases/tag/4.7.2-stable)
-(standard editor, official build ed1daf0bf). Verify the archive against the
-release SHA512-SUMS.txt. Put the executable on PATH as godot. From the project root:
+**0.1.0-dev · Standalone prototype** · [Руководство на русском](docs/MANUAL_TEST_RU.md)
+
+Explore a local 3D apartment, change the light and weather, and arrange
+small objects by the window. No backend or account. Runs in a normal
+window. Desktop wallpaper integration and system audio capture are
+unavailable. [Platform limits](docs/DESKTOP.md) · [Release evidence](docs/RELEASE.md)
+
+![Horizon Apartment in Godot](docs/screenshots/blue-hour.jpg)
+
+[Dawn](docs/screenshots/dawn.jpg) · [Night](docs/screenshots/night.jpg) ·
+[Rain](docs/screenshots/rain.jpg) · [Desk](docs/screenshots/desk.jpg) ·
+[Creator](docs/screenshots/creator.jpg) · [Interaction](docs/screenshots/interact.jpg)
+
+## Run
+
+Use the [Godot 4.7.2 stable standard editor](https://github.com/godotengine/godot/releases/tag/4.7.2-stable)
+(official ed1daf0bf, Compatibility, OpenGL 3.3). Check the archive against
+the release SHA512-SUMS.txt. Import project.godot and press F5. Or put
+the executable on PATH as godot and run from the project root:
 
 ```sh
-godot --version
-python3 tools/check.py
+godot --headless --path . --import
 godot --path .
 ```
 
-Checks require Python 3.9+ (standard library). On Windows use the console
-executable for checks and set GODOT to its full path if needed.
-The check runs headless import, three startup iterations and a scene test.
-Run the last check separately with
-`godot --headless --path . --script res://tests/run_tests.gd`.
-In the editor open project.godot and press F5. Close the standalone window
-using the OS close control. No host integration yet.
-
-Compatibility renderer (OpenGL). Room origin at floor center, +Y up, -Z toward
-the skyline, one unit per meter. See [status](docs/STATUS.md) for evidence
-and platform limits. Export presets belong to stage 08.
-
 ## Controls
-Press F1 or click Controls. Choose Room or Desk, optionally toggle camera
-drift and set mouse sensitivity. Tab navigates controls. Enter activates
-the focused button (Explore on opening). In Explore use physical WASD and
-mouse look. Esc or focus loss releases the pointer and returns to the
-selected view. F1 also returns and opens controls. Quit closes the app.
 
-## Stage 02 renders
+- **F1** or **Controls** opens the menu. Switch Room / Desk. H hides or
+  restores controls in Ambient. Tab navigates and Enter activates focus.
+  F11 toggles fullscreen. Esc exits fullscreen. Quit closes the app.
+- **Explore** uses physical WASD and mouse look. Approach a lamp, screen,
+  clock, window or placed item, aim centrally and press **E** on the hint.
+  Esc or losing focus releases the mouse and returns to the selected view.
+- **Creator** or C in Explore opens the window console. Choose a type or
+  select an item. Click the tabletop to position the preview. Q/E rotates.
+  Pick a tint and enable or disable the compatible action. Apply commits.
+  Up to six objects, no overlapping footprints. Delete asks for confirmation.
+  Esc discards uncommitted changes.
+- **Atmosphere** offers Dawn (06:00), Blue Hour (19:00), Night (23:00) or
+  manual time. The slider shows the target. Local time samples the OS clock
+  once per second. Pause freezes transitions and drops. Rain off means Clear.
+  Reduce motion suppresses camera drift and falling drops. Interior lights
+  is a master switch, individual lamps retain their settings.
+- **Settings** includes mouse sensitivity, drift and Ambient 15/30 FPS.
+  Low uses 400 streaks without shadows, Medium 1000 with shadows, High
+  1800 with shadows and 2× MSAA. Explore targets 60. Unfocused windows
+  request 5 FPS and stop weather updates.
+- **Test signal** enables synthetic bass/mid/treble features. Adjust lit-window
+  response up to 18%. Starts off. No microphone, recording or music.
 
-[Room](docs/screenshots/room.jpg) · [Desk](docs/screenshots/desk.jpg) · [Window](docs/screenshots/window.jpg)
+## Data
 
-The clock follows world time. Use E while aiming in Explore.
-With a graphical display, capture the test views to Godot's user:// directory:
+Settings and the last applied layout save to user://first_light.json,
+schema 1, with a last-good .bak. A damaged or unrecognized file falls
+back to the backup or defaults. Reset world asks before replacing state.
+Restart always opens Ambient. No save files belong in the repository.
+
+## Verification and exports
+
+Checks require Python 3.9+ (standard library). Set GODOT to a full path
+if necessary, using the console executable on Windows. The Python runner
+imports, starts, tests and checks restart in separate processes. The last
+two commands below require a graphical session. Captures go to user://.
+The performance script runs five 60-second cases after warm-up.
 
 ```sh
-godot --resolution 1920x1080 --path . --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
+python3 tools/check.py
+godot --resolution 1920x1080 --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
+godot --resolution 1920x1080 --audio-driver Dummy --script res://tests/performance.gd
 ```
 
-## Stage 05 · Environment
+Install matching Standard export templates using Editor → Manage Export
+Templates. Create the build directory, then run:
 
-[Руководство по ручной проверке](docs/MANUAL_TEST_RU.md)
+```sh
+godot --headless --path . --export-release "Linux" build/NOEIRA.x86_64
+godot --headless --path . --export-release "Windows Desktop" build/NOEIRA.exe
+```
 
-F1 opens the environment controls. Dawn (06:00), Blue Hour (19:00)
-and Night (23:00) select manual time. The slider shows the target.
-Local time samples the OS clock in the current time zone once per second.
-Pause freezes atmospheric transitions and rain animation. Resume samples
-the clock again. Rain off means Clear. Reduce motion removes streaks and
-camera drift while retaining rain haze. Interior lights switches the lamp
-and shelf light independently of daylight. Reset returns to manual Blue
-Hour and Clear. Changes save automatically in user://first_light.json.
-
-[Dawn](docs/screenshots/dawn.jpg) · [Blue Hour](docs/screenshots/blue-hour.jpg) · [Night](docs/screenshots/night.jpg) · [Rain](docs/screenshots/rain.jpg)
-
-F1 → Creator (or C during Explore) opens the window console. Choose an item
-type or select an existing item. Click the tabletop to move the preview,
-use Q/E to rotate, choose tint and enable or disable its compatible action.
-Apply commits the edit. Delete asks for confirmation. Esc discards a preview.
-Aim at a lamp, screen, clock, window or placed item in Explore and press E.
-
-Settings offers Ambient 15/30 FPS and Low (400 rain streaks, no shadows),
-Medium (1000 with shadows), High (1800 with shadows and 2× MSAA). Explore
-targets 60. F11 toggles fullscreen. Esc exits fullscreen. Unfocused windows
-request 5 FPS and stop weather updates.
-
-Settings → Test signal enables a deterministic, silent three-band envelope
-for the city windows. The slider scales the response (up to 18% additional
-lit-window emission). Reduce motion or disable the signal to fade it out.
-It starts off every run. System audio is unavailable. No microphone,
-audio capture, recording, playback or transmission is used.
+Both presets embed the PCK. Keep executables out of Git. Include the
+[Godot license](https://github.com/godotengine/godot/blob/4.7.2-stable/LICENSE.txt)
+and [third-party notices](https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt)
+with local builds. Project redistribution rights remain undecided.
