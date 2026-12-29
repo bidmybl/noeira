@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WorldDescriptor" format=3]
+
+[ext_resource type="Script" path="res://scripts/core/world_descriptor.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/horizon_apartment/blockout.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"horizon_apartment"
+display_name = "Horizon Apartment"
+entry_scene = ExtResource("2")
+atmosphere = &"blue_hour"
+floor_bounds = Rect2(-3.95, -2.95, 7.9, 5.95)
+obstacles = Array[Rect2]([Rect2(-2.65, 0.15, 2, 0.8), Rect2(1.075, -2.13, 1.85, 0.86)])
+views = Array[Transform3D]([Transform3D(0.968912, -0.032072, 0.245316, 0, 0.991562, 0.129634, -0.247404, -0.125604, 0.960737, 0.9, 1.6, 2.6), Transform3D(0.777573, -0.16165, 0.607659, 0, 0.96639, 0.257081, -0.628793, -0.199899, 0.751438, -0.25, 1.6, 1.52)])
