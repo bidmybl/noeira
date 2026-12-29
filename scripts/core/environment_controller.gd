@@ -2,6 +2,7 @@ class_name EnvironmentController
 extends RefCounted
 
 signal changed
+signal clock_sampled(state: EnvironmentController)
 signal settings_changed(state: EnvironmentController)
 
 const PRESETS := {&"dawn": 6.0, &"blue_hour": 19.0, &"night": 23.0}
@@ -86,7 +87,7 @@ func advance(delta: float) -> void:
         _poll -= delta
         if _poll <= 0.0:
             _sample()
-            settings_changed.emit(self)
+            clock_sampled.emit(self)
     var rain_target := float(raining)
     if hour == target and wetness == rain_target:
         return

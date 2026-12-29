@@ -1,6 +1,7 @@
 extends VBoxContainer
 
 const LABELS := {
+    "reset": "Reset world", "creator": "Creator",
     "open": "Controls   F1", "enter": "Explore   ·   WASD + mouse   ·   Esc to return",
     "room": "Room", "desk": "Desk", "drift": "Camera drift",
     "speed": "Mouse sensitivity", "exit": "Quit",
@@ -42,7 +43,10 @@ func setup(app: AppController) -> void:
     add_climate(column, app.climate)
     var drift := CheckButton.new()
     drift.text = LABELS.drift
+    drift.button_pressed = app.drift
     drift.toggled.connect(func(enabled: bool): app.drift = enabled)
+    drift.disabled = app.climate.reduced
+    drift.toggled.connect(app.dirty.unbind(1))
     column.add_child(drift)
     app.climate.settings_changed.connect(func(model: EnvironmentController): drift.disabled = model.reduced)
     var label := Label.new()
@@ -53,9 +57,20 @@ func setup(app: AppController) -> void:
     speed.max_value = 10
     speed.value = app.sensitivity * 2000
     speed.value_changed.connect(func(value: float): app.sensitivity = value / 2000)
+    speed.value_changed.connect(app.dirty.unbind(1))
     column.add_child(speed)
     explore = button(column, "enter", app.switch_mode.bind(AppController.Mode.IMMERSIVE))
-    button(column, "exit", get_tree().quit)
+    button(column, "creator", func():
+        app.switch_mode(AppController.Mode.IMMERSIVE)
+        app.switch_mode(AppController.Mode.CREATOR))
+    var confirm := ConfirmationDialog.new()
+    confirm.dialog_text = "Reset the apartment and remove all placed objects?"
+    confirm.confirmed.connect(app.reset_world.bind(true))
+    add_child(confirm)
+    var actions := HBoxContainer.new()
+    column.add_child(actions)
+    button(actions, "reset", confirm.popup_centered)
+    button(actions, "exit", get_tree().quit).size_flags_horizontal = Control.SIZE_EXPAND_FILL
     app.mode_changed.connect(func(mode: AppController.Mode):
         show_panel(false)
         visible = mode == AppController.Mode.AMBIENT_STANDALONE)
@@ -116,4 +131,5 @@ func add_climate(column: Control, state: EnvironmentController) -> void:
         lights.set_pressed_no_signal(model.lights)
         reduce.set_pressed_no_signal(model.reduced)
     state.settings_changed.connect(sync)
+    state.clock_sampled.connect(sync)
     sync.call(state)

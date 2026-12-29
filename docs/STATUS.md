@@ -7,7 +7,7 @@ Stage 03 implemented, visual feedback pending. Prototype only. Later stages requ
 | 01 Runtime | PASS automated | Physical input pending |
 | 02 First World | Review | Automated PASS, see captures below |
 | 03 Environment | PASS automated | FL-04 and FL-05, desktop feedback pending |
-| 04 Objects | TODO | — |
+| 04 Objects | PASS automated | Creator, backup and restart |
 | 05 Shell | TODO | — |
 | 06 Audio | TODO | — |
 | 07 Desktop | TODO | — |
@@ -145,3 +145,15 @@ streaks, with motion disabled by Reduce motion and haze retained. No API.
 
 Commits: feat: add dynamic time and weather, docs: add manual testing guide and atmosphere captures.
 Next: codex/04_OBJECTS.md pending approval.
+
+## 2026-12-29 · Stage 04 · FL-06/07/08
+
+Godot 4.7.2 Debian 13. Added bounded ray/AABB interactions, a console editor
+and user://first_light.json schema 1. Conservative circular footprints and
+six-item limit. Fixed numeric JSON validation and replacement of old state.
+PASS python3 tools/check.py (84 runtime checks, separate write/read processes,
+including pending-save exit, safe reload and confirmed reset). Invalid save
+warnings expected for corrupt and future schema fixtures. PASS DISPLAY=:92
+godot --resolution 1920x1080 --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
+(94 checks, Xvfb llvmpipe). Inspected user://creator.png and interact.png.
+Physical desktop input NOT RUN. Next: shell and quality.

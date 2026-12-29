@@ -14,6 +14,14 @@ var preset := 0
 var sensitivity := 0.0025
 var drift := false
 var climate := EnvironmentController.new()
+var objects := WorldObjects.new()
+var creator := CreatorPanel.new()
+var store := StateStore.new()
+var defaults: Dictionary
+var quality := 1
+var cap := 30
+var save_timer := Timer.new()
+var saving := false
 var _phase := 0.0
 var _held: Dictionary[int, bool] = {}
 var _transition: Tween
@@ -26,7 +34,23 @@ func _ready() -> void:
     var atmosphere := preload("res://scripts/world/atmosphere.gd").new()
     add_child(atmosphere)
     atmosphere.setup(climate, room)
+    add_child(objects)
+    objects.setup(room, climate, $Overlay)
+    defaults = StateStore.snapshot(self)
+    saving = not get_tree().has_meta("testing") and "--no-save" not in OS.get_cmdline_user_args()
+    if get_tree().has_meta("test_store"):
+        store = get_tree().get_meta("test_store")
+    if saving:
+        store.restore(self)
+    add_child(save_timer)
+    save_timer.one_shot = true
+    save_timer.wait_time = 0.45
+    save_timer.timeout.connect(flush)
+    objects.registry.edited.connect(dirty)
+    climate.settings_changed.connect(dirty.unbind(1))
     controls.setup(self)
+    $Overlay.add_child(creator)
+    creator.setup(self)
     _restore_view()
 
 
@@ -39,6 +63,7 @@ func select_view(index: int) -> bool:
     if mode != Mode.AMBIENT_STANDALONE or index < 0 or index >= world.views.size():
         return false
     preset = index
+    dirty()
     if _transition:
         _transition.kill()
     _transition = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -55,6 +80,8 @@ func switch_mode(next: Mode) -> bool:
     if _transition:
         _transition.kill()
     _held.clear()
+    objects.hint.hide()
+    objects.reading = 0
     mode = next
     if mode != Mode.CREATOR:
         _restore_view()
@@ -79,7 +106,25 @@ func _notification(what: int) -> void:
         recover()
 
 
+func dirty() -> void:
+    if saving:
+        save_timer.start()
+
+
+func flush() -> void:
+    if saving and not store.write(StateStore.snapshot(self)):
+        push_warning("Could not save world state")
+
+
+func reset_world(confirmed: bool) -> void:
+    if confirmed and saving and store.write(defaults):
+        saving = false
+        get_tree().reload_current_scene.call_deferred()
+
+
 func _exit_tree() -> void:
+    if saving and not save_timer.is_stopped():
+        flush()
     _held.clear()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -93,6 +138,10 @@ func _input(event: InputEvent) -> void:
             else:
                 controls.show_panel(event.keycode == KEY_F1 and not controls.panel_open())
             get_viewport().set_input_as_handled()
+        elif mode == Mode.IMMERSIVE and event.pressed and event.physical_keycode == KEY_E:
+            objects.interact(view)
+        elif mode == Mode.IMMERSIVE and event.pressed and event.physical_keycode == KEY_C:
+            switch_mode(Mode.CREATOR)
         elif mode == Mode.IMMERSIVE and event.physical_keycode in WALK_KEYS:
             _held[event.physical_keycode] = event.pressed
     elif mode == Mode.IMMERSIVE and event is InputEventMouseMotion:
@@ -111,6 +160,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+    if mode == Mode.IMMERSIVE:
+        objects.guide(view, delta)
     if mode != Mode.AMBIENT_STANDALONE or (_transition and _transition.is_running()):
         return
     if drift and not climate.reduced:

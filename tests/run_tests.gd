@@ -2,6 +2,7 @@ extends SceneTree
 
 
 func _initialize() -> void:
+    set_meta("testing", true)
     run.call_deferred()
 
 
@@ -147,6 +148,7 @@ func test_runtime(app: AppController) -> void:
     check(is_equal_approx(world.walk(Vector3.ZERO, forward).z, -2.67), "Window bound")
     check(is_equal_approx(world.walk(Vector3.ZERO, -forward).z, 2.72), "Rear bound")
     check(is_equal_approx(world.walk(Vector3(0, 0, 2), Vector3.RIGHT * 20).x, 3.67), "Wall bound")
+    await test_objects(app)
     print("Runtime checks: ", checks, ", failures: ", failures)
     if not failures:
         print("PASS: main scene initialized")
@@ -228,3 +230,80 @@ func test_climate(app: AppController, room: Node3D) -> void:
     state.set_rain(false)
     state.advance(2)
     check(not drops.visible and state.wetness == 0, "Clear weather")
+
+
+func test_objects(app: AppController) -> void:
+    var reg := app.objects.registry
+    var room := app.objects.room
+    var state := StateStore.new("user://test_%s.json" % Time.get_ticks_usec())
+    check(StateStore.valid(app.defaults), "Invalid defaults")
+    check(not reg.dispatch("desk", "ToggleDisplay"), "Wrong action")
+    check(not reg.dispatch("unknown", "ToggleLight"), "Unknown ID")
+    app.switch_mode(AppController.Mode.IMMERSIVE)
+    app.view.position = Vector3(-1.3,1.58,1.64)
+    app.view.look_at(Vector3(-1.12,1.04,0.46))
+    app.objects.guide(app.view, 0)
+    check(app.objects.hint.visible, "Missing action")
+    await snapshot("interact")
+    key(KEY_E)
+    key(KEY_E, false)
+    check(not room.get_node("DeskLamp/Pool").visible, "Lamp interaction")
+    check(reg.dispatch("screen","ToggleDisplay") and not room.get_node("Display").visible, "Screen")
+    check(reg.dispatch("shade","ToggleBlind") and room.get_node("Blind").visible, "Blind")
+    check(reg.dispatch("time","ShowWorldTime") and app.objects.clock_text() == "19:00", "Clock")
+    reg.dispatch("shade","ToggleBlind")
+    key(KEY_C)
+    key(KEY_C, false)
+    var panel := app.creator
+    check(panel.visible, "Creator missing")
+    panel.create("Lamp")
+    var entry := panel.draft.duplicate()
+    panel.rotate_item(1)
+    panel.tint()
+    panel.commit()
+    check(reg.items.size() == 1 and reg.items[entry.id].turn == 1, "Lamp create/rotate")
+    check(not reg.put(entry), "Duplicate")
+    entry.id = "prop_other"
+    check(not reg.put(entry), "Overlap")
+    entry.x = 5
+    check(not reg.put(entry), "Bounds")
+    entry.x = -2.72
+    entry.kind = "Script"
+    check(not reg.put(entry), "Unknown kind")
+    entry.kind = "Clock"
+    check(not reg.put(entry), "Incompatible binding")
+    panel.select(1)
+    panel.draft.x = -2.7
+    panel.update_preview()
+    panel.commit()
+    check(is_equal_approx(reg.items.prop_1.x,-2.7), "Move")
+    panel.create("Clock")
+    panel.commit()
+    panel.create("Decor")
+    panel.commit()
+    check(reg.dispatch("prop_3","SetTint") and reg.items.prop_3.color == 1, "Decor")
+    panel.select(2)
+    await snapshot("creator")
+    panel.clear_draft()
+    var saved := StateStore.snapshot(app)
+    check(state.write(saved), "Initial save")
+    check(reg.remove("prop_1") and not reg.remove("prop_1"), "Delete")
+    check(state.write(StateStore.snapshot(app)), "Backup write")
+    var file := FileAccess.open(state.path, FileAccess.WRITE)
+    file.store_string("{corrupt")
+    file.close()
+    check(state.read().items.size() == 3, "Corrupt backup recovery")
+    saved.schema = 99
+    check(not StateStore.valid(saved), "Future schema")
+    file = FileAccess.open(state.path, FileAccess.WRITE)
+    file.store_string(JSON.stringify(saved))
+    file.close()
+    check(state.read().items.size() == 3, "Unknown schema backup")
+    app.recover()
+    state.restore(app)
+    check(reg.items.size() == 3 and not reg.monitor and not reg.lamp, "Object restoration")
+    check(app.mode == AppController.Mode.AMBIENT_STANDALONE and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Unsafe restore")
+    app.reset_world(false)
+    check(reg.items.size() == 3, "Reset without confirmation")
+    for suffix in ["", ".bak"]:
+        DirAccess.remove_absolute(state.path + suffix)

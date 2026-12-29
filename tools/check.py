@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = os.environ.get("GODOT", "godot")
@@ -26,7 +27,12 @@ if __name__ == "__main__":
         sys.exit(f"Expected Godot {VERSION}")
     base = ("--headless", "--path", ".")
     run(*base, "--import")
-    run(*base, "--quit-after", "3")
+    run(*base, "--quit-after", "3", "--", "--no-save")
     output = run(*base, "--script", "res://tests/run_tests.gd")
     if "PASS: main scene initialized" not in output.splitlines():
         sys.exit("Scene test did not finish")
+    token = "test_" + uuid.uuid4().hex
+    for phase in ("write", "read"):
+        output = run(*base, "--script", "res://tests/restart.gd", "--", phase, token)
+        if f"PASS: restart {phase}" not in output.splitlines():
+            sys.exit("Restart test did not finish")

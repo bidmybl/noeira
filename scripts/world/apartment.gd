@@ -13,6 +13,7 @@ func _ready() -> void:
     architecture()
     skyline()
     workspace()
+    console_table()
     lounge()
     details()
     plant(Vector3(3.43, 0, -1.88), 1.0)
@@ -199,11 +200,14 @@ func workspace() -> void:
         var angle := i * TAU / 12
         var tick := pivot + Vector3(-sin(angle)*0.085, cos(angle)*0.085, 0.034)
         box(tick, Vector3(0.003, 0.013, 0.001), METAL).rotation.z = angle
-    for angle in [1.1, -0.6]:
-        var length := 0.071 if angle > 0 else 0.053
-        var offset := Vector3(-sin(angle), cos(angle), 0)*length/2
-        var hand := box(pivot+offset+Vector3.BACK*0.037, Vector3(0.006, length, 0.003), METAL)
-        hand.rotation.z = angle
+    for id in ["HourHand", "MinuteHand"]:
+        var joint := Node3D.new()
+        joint.name = id
+        joint.position = pivot + Vector3.BACK * (0.037 if id == "HourHand" else 0.041)
+        add_child(joint)
+        var length := 0.053 if id == "HourHand" else 0.071
+        var hand := box(joint.position + Vector3.UP*length/2, Vector3(0.006, length, 0.003), METAL)
+        hand.reparent(joint)
 
 
 func lounge() -> void:
@@ -274,3 +278,14 @@ func details() -> void:
     bounce.light_energy = 0.62
     bounce.omni_range = 2.95
     add_child(bounce)
+
+
+func console_table() -> void:
+    var surface := ObjectRegistry.SURFACE
+    var center := surface.get_center()
+    var top := ObjectRegistry.HEIGHT
+    box(Vector3(center.x, top-0.03, center.y), Vector3(surface.size.x, 0.06, surface.size.y), OAK, "wood", 0.01)
+    for x in [-2.9, -0.7]:
+        box(Vector3(x, 0.38, center.y), Vector3(0.05, 0.76, 0.49), METAL, "metal")
+    box(Vector3(0, 1.6, -2.85), Vector3(7.86, 3.04, 0.035), "756478", "cloth").name = "Blind"
+    box(Vector3(0, 3.07, -2.85), Vector3(7.86, 0.09, 0.09), METAL).name = "Roller"

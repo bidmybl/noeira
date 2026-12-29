@@ -5,7 +5,6 @@ var state: EnvironmentController
 var env: Environment
 var sun: DirectionalLight3D
 var city: ShaderMaterial
-var lamp: OmniLight3D
 var shelf: OmniLight3D
 var drops := MultiMeshInstance3D.new()
 var rain := ShaderMaterial.new()
@@ -17,7 +16,6 @@ func setup(source: EnvironmentController, room: Node3D) -> void:
     env = $"../Dusk".environment
     sun = $"../Skylight"
     city = room.get_node("Skyline").material_override
-    lamp = room.get_node("DeskLamp/Pool")
     shelf = room.get_node("ShelfLight")
     build_rain(room)
     state.changed.connect(apply)
@@ -76,8 +74,6 @@ func apply() -> void:
     sun.rotation.y = PI + 0.55 * sin(TAU * h / 24.0)
     env.ambient_light_color = Color("99a5ed").lerp(Color("f2ddcd"), day + dawn * 0.45)
     env.ambient_light_energy = (0.32 + day * 0.39 + dawn * 0.2 + dusk * 0.1) * (1.0 - 0.14 * wet)
-    lamp.visible = state.lights
-    lamp.get_node("../Diffuser").visible = state.lights
     shelf.visible = state.lights
     shelf.light_energy = 0.62 - day * 0.38
     drops.visible = wet > 0.0 and not state.reduced

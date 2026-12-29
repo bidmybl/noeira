@@ -1,5 +1,5 @@
 # NOEIRA · First Light
-0.1.0-dev · Stage 03 · Horizon Apartment · Offline 3D prototype.
+0.1.0-dev · Stage 04 · Horizon Apartment · Offline 3D prototype.
 
 Use [Godot 4.7.2 stable](https://github.com/godotengine/godot/releases/tag/4.7.2-stable)
 (standard editor, official build ed1daf0bf). Verify the archive against the
@@ -34,14 +34,14 @@ selected view. F1 also returns and opens controls. Quit closes the app.
 
 [Room](docs/screenshots/room.jpg) · [Desk](docs/screenshots/desk.jpg) · [Window](docs/screenshots/window.jpg)
 
-Clock hands and screen artwork are decorative at this stage.
+The clock follows world time. Use E while aiming in Explore.
 With a graphical display, capture the test views to Godot's user:// directory:
 
 ```sh
 godot --resolution 1920x1080 --path . --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
 ```
 
-## Stage 03 · Environment
+## Stage 04 · Environment
 
 [Руководство по ручной проверке](docs/MANUAL_TEST_RU.md)
 
@@ -51,7 +51,13 @@ Local time samples the OS clock in the current time zone once per second.
 Pause freezes atmospheric transitions and rain animation. Resume samples
 the clock again. Rain off means Clear. Reduce motion removes streaks and
 camera drift while retaining rain haze. Interior lights switches the lamp
-and shelf light independently of daylight. Restart resets to manual Blue
-Hour and Clear. All changes stay local to the session.
+and shelf light independently of daylight. Reset returns to manual Blue
+Hour and Clear. Changes save automatically in user://first_light.json.
 
 [Dawn](docs/screenshots/dawn.jpg) · [Blue Hour](docs/screenshots/blue-hour.jpg) · [Night](docs/screenshots/night.jpg) · [Rain](docs/screenshots/rain.jpg)
+
+F1 → Creator (or C during Explore) opens the window console. Choose an item
+type or select an existing item. Click the tabletop to move the preview,
+use Q/E to rotate, choose tint and enable or disable its compatible action.
+Apply commits the edit. Delete asks for confirmation. Esc discards a preview.
+Aim at a lamp, screen, clock, window or placed item in Explore and press E.

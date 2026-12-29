@@ -7,4 +7,6 @@
 | assets/runtime/shaders/ | dusk sky, facade lighting, monitor landscape, fabric, grain and instanced rain streaks | NOEIRA original shader code | Same | NOEIRA | Original |
 | scenes/app/main.tscn | Dusk environment | NOEIRA original | Same | NOEIRA | Original |
 
+Creator console, clocks and decor: original NOEIRA geometry in scripts/world/apartment.gd and scripts/objects/world_objects.gd, same rights as above.
+
 No third-party runtime assets. The supplied concept in assets/references is excluded from Godot scanning.
