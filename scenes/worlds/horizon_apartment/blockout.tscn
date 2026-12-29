@@ -1,0 +1,223 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.565, 0.376, 0.282, 1)
+
+[sub_resource type="BoxMesh" id="BoxWood"]
+material = SubResource("Wood")
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.522, 0.467, 0.443, 1)
+
+[sub_resource type="BoxMesh" id="BoxWall"]
+material = SubResource("Wall")
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.157, 0.153, 0.204, 1)
+
+[sub_resource type="BoxMesh" id="BoxSteel"]
+material = SubResource("Steel")
+
+[sub_resource type="StandardMaterial3D" id="Seat"]
+albedo_color = Color(0.706, 0.627, 0.58, 1)
+
+[sub_resource type="BoxMesh" id="BoxSeat"]
+material = SubResource("Seat")
+
+[sub_resource type="StandardMaterial3D" id="Skyline"]
+albedo_color = Color(0.337, 0.337, 0.467, 1)
+
+[sub_resource type="BoxMesh" id="BoxSkyline"]
+material = SubResource("Skyline")
+
+[sub_resource type="StandardMaterial3D" id="Tower"]
+albedo_color = Color(0.224, 0.243, 0.333, 1)
+
+[sub_resource type="BoxMesh" id="BoxTower"]
+material = SubResource("Tower")
+
+[sub_resource type="StandardMaterial3D" id="Lamp"]
+albedo_color = Color(1.0, 0.8, 0.525, 1)
+emission_enabled = true
+emission = Color(1, 0.55, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxLamp"]
+material = SubResource("Lamp")
+
+[node name="HorizonApartment" type="Node3D"]
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.05, 0)
+scale = Vector3(8, 0.1, 6)
+mesh = SubResource("BoxWood")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.25, 0)
+scale = Vector3(8, 0.1, 6)
+mesh = SubResource("BoxWall")
+
+[node name="Wall0" type="MeshInstance3D" parent="."]
+position = Vector3(-4, 1.6, 0)
+scale = Vector3(0.1, 3.2, 6)
+mesh = SubResource("BoxWall")
+
+[node name="Wall1" type="MeshInstance3D" parent="."]
+position = Vector3(4, 1.6, 0)
+scale = Vector3(0.1, 3.2, 6)
+mesh = SubResource("BoxWall")
+
+[node name="Rear" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.6, 3)
+scale = Vector3(8, 3.2, 0.1)
+mesh = SubResource("BoxWall")
+
+[node name="Frame0" type="MeshInstance3D" parent="."]
+position = Vector3(-4, 1.6, -3)
+scale = Vector3(0.06, 3.2, 0.08)
+mesh = SubResource("BoxSteel")
+
+[node name="Frame1" type="MeshInstance3D" parent="."]
+position = Vector3(-2, 1.6, -3)
+scale = Vector3(0.06, 3.2, 0.08)
+mesh = SubResource("BoxSteel")
+
+[node name="Frame2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.6, -3)
+scale = Vector3(0.06, 3.2, 0.08)
+mesh = SubResource("BoxSteel")
+
+[node name="Frame3" type="MeshInstance3D" parent="."]
+position = Vector3(2, 1.6, -3)
+scale = Vector3(0.06, 3.2, 0.08)
+mesh = SubResource("BoxSteel")
+
+[node name="Frame4" type="MeshInstance3D" parent="."]
+position = Vector3(4, 1.6, -3)
+scale = Vector3(0.06, 3.2, 0.08)
+mesh = SubResource("BoxSteel")
+
+[node name="Desk" type="MeshInstance3D" parent="."]
+position = Vector3(-1.65, 0.74, 0.55)
+scale = Vector3(2, 0.08, 0.8)
+mesh = SubResource("BoxWood")
+
+[node name="Support0" type="MeshInstance3D" parent="."]
+position = Vector3(-2.55, 0.35, 0.55)
+scale = Vector3(0.08, 0.7, 0.72)
+mesh = SubResource("BoxSteel")
+
+[node name="Support1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.75, 0.35, 0.55)
+scale = Vector3(0.08, 0.7, 0.72)
+mesh = SubResource("BoxSteel")
+
+[node name="Monitor" type="MeshInstance3D" parent="."]
+position = Vector3(-1.7, 1.08, 0.32)
+scale = Vector3(0.93, 0.55, 0.06)
+mesh = SubResource("BoxSteel")
+
+[node name="Stand" type="MeshInstance3D" parent="."]
+position = Vector3(-1.7, 0.83, 0.32)
+scale = Vector3(0.1, 0.1, 0.05)
+mesh = SubResource("BoxSteel")
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+position = Vector3(-1, 0.98, 0.46)
+scale = Vector3(0.04, 0.4, 0.04)
+mesh = SubResource("BoxSteel")
+
+[node name="Shade" type="MeshInstance3D" parent="."]
+position = Vector3(-1, 1.21, 0.46)
+scale = Vector3(0.26, 0.17, 0.22)
+mesh = SubResource("BoxLamp")
+
+[node name="Sofa" type="MeshInstance3D" parent="."]
+position = Vector3(2, 0.22, -1.7)
+scale = Vector3(1.85, 0.44, 0.86)
+mesh = SubResource("BoxSeat")
+
+[node name="Back" type="MeshInstance3D" parent="."]
+position = Vector3(2, 0.65, -2)
+scale = Vector3(1.85, 0.42, 0.26)
+mesh = SubResource("BoxSeat")
+
+[node name="Far0" type="MeshInstance3D" parent="."]
+position = Vector3(-20, -4, -17)
+scale = Vector3(3.9, 12, 3)
+mesh = SubResource("BoxSkyline")
+
+[node name="Far1" type="MeshInstance3D" parent="."]
+position = Vector3(-16, -2, -17)
+scale = Vector3(3.9, 12, 3)
+mesh = SubResource("BoxSkyline")
+
+[node name="Far2" type="MeshInstance3D" parent="."]
+position = Vector3(-12, -5, -17)
+scale = Vector3(3.9, 12, 3)
+mesh = SubResource("BoxSkyline")
+
+[node name="Far3" type="MeshInstance3D" parent="."]
+position = Vector3(-8, -3, -17)
+scale = Vector3(3.9, 12, 3)
+mesh = SubResource("BoxSkyline")
+
+[node name="Far4" type="MeshInstance3D" parent="."]
+position = Vector3(-4, -4, -17)
+scale = Vector3(3.9, 12, 3)
+mesh = SubResource("BoxSkyline")
+
+[node name="Far5" type="MeshInstance3D" parent="."]
+position = Vector3(0, -1, -17)
+scale = Vector3(3.9, 12, 3)
+mesh = SubResource("BoxSkyline")
+
+[node name="Far6" type="MeshInstance3D" parent="."]
+position = Vector3(4, -5, -17)
+scale = Vector3(3.9, 12, 3)
+mesh = SubResource("BoxSkyline")
+
+[node name="Far7" type="MeshInstance3D" parent="."]
+position = Vector3(8, -3, -17)
+scale = Vector3(3.9, 12, 3)
+mesh = SubResource("BoxSkyline")
+
+[node name="Far8" type="MeshInstance3D" parent="."]
+position = Vector3(12, -4, -17)
+scale = Vector3(3.9, 12, 3)
+mesh = SubResource("BoxSkyline")
+
+[node name="Near0" type="MeshInstance3D" parent="."]
+position = Vector3(-9, -4, -10)
+scale = Vector3(2.3, 10, 2)
+mesh = SubResource("BoxTower")
+
+[node name="Near1" type="MeshInstance3D" parent="."]
+position = Vector3(-6, -2.6, -10)
+scale = Vector3(2.3, 10, 2)
+mesh = SubResource("BoxTower")
+
+[node name="Near2" type="MeshInstance3D" parent="."]
+position = Vector3(-3, -4.6, -10)
+scale = Vector3(2.3, 10, 2)
+mesh = SubResource("BoxTower")
+
+[node name="Near3" type="MeshInstance3D" parent="."]
+position = Vector3(0, -3.3, -10)
+scale = Vector3(2.3, 10, 2)
+mesh = SubResource("BoxTower")
+
+[node name="Near4" type="MeshInstance3D" parent="."]
+position = Vector3(3, -4.1, -10)
+scale = Vector3(2.3, 10, 2)
+mesh = SubResource("BoxTower")
+
+[node name="Near5" type="MeshInstance3D" parent="."]
+position = Vector3(6, -2.8, -10)
+scale = Vector3(2.3, 10, 2)
+mesh = SubResource("BoxTower")
+
+[node name="DeskLight" type="OmniLight3D" parent="."]
+position = Vector3(-1, 1.1, 0.65)
+light_color = Color(1, 0.62, 0.32, 1)
+light_energy = 2.3
+omni_range = 2.5
