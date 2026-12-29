@@ -14,6 +14,7 @@ var preset := 0
 var sensitivity := 0.0025
 var drift := false
 var climate := EnvironmentController.new()
+var host := preload("res://scripts/desktop/desktop_host.gd").new()
 var objects := WorldObjects.new()
 var creator := CreatorPanel.new()
 var store := StateStore.new()
@@ -134,6 +135,7 @@ func reset_world(confirmed: bool) -> void:
 
 
 func _exit_tree() -> void:
+    host.detach()
     if saving and not save_timer.is_stopped():
         flush()
     _held.clear()

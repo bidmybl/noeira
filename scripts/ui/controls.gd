@@ -88,7 +88,7 @@ func setup(app: AppController) -> void:
     speed.value_changed.connect(app.dirty.unbind(1))
     prefs.add_child(speed)
     var fullscreen := Label.new()
-    fullscreen.text = "F11   ·   Fullscreen"
+    fullscreen.text = "Standalone   ·   %s   ·   F11 fullscreen" % app.host.capabilities().display
     prefs.add_child(fullscreen)
     var features := app.atmosphere.features
     var test := toggle(prefs, "signal", features.enable_test)

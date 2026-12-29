@@ -10,7 +10,7 @@ Stage 03 implemented, visual feedback pending. Prototype only. Later stages requ
 | 04 Objects | PASS automated | Creator, backup and restart |
 | 05 Shell | PASS automated | Theme, resize, quality, power |
 | 06 Audio | PASS test signal | Real loopback unavailable |
-| 07 Desktop | TODO | — |
+| 07 Desktop | Standalone only | Physical FL-11 NOT RUN |
 | 08 Release | TODO | — |
 
 ## Assumptions/decision log
@@ -175,3 +175,11 @@ command (112). Compared user://room.png and reactive.png, changed illuminated
 windows, 15373 different pixels (ImageMagick compare -metric AE). Debian
 container has no /dev/snd, Pulse socket or PipeWire endpoint. No microphone
 substitute. Physical system loopback NOT RUN. Next: host capabilities.
+
+## Stage 07 · FL-11 NOT RUN
+
+Debian Linux, virtual X11 session. PASS godot --headless --script
+res://tests/run_tests.gd (104 checks). Unsupported provider and simulated
+lifecycle only. No physical Windows session or explicit native opt-in.
+See DESKTOP.md for adapter plan and physical gates. Fedora NOT RUN.
+Next: release assessment.

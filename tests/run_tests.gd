@@ -176,6 +176,7 @@ func test_runtime(app: AppController) -> void:
     check(is_equal_approx(world.walk(Vector3.ZERO, -forward).z, 2.72), "Rear bound")
     check(is_equal_approx(world.walk(Vector3(0, 0, 2), Vector3.RIGHT * 20).x, 3.67), "Wall bound")
     await test_objects(app)
+    test_host(app.host)
     print("Runtime checks: ", checks, ", failures: ", failures)
     if not failures:
         print("PASS: main scene initialized")
@@ -358,3 +359,31 @@ func test_audio(app: AppController) -> void:
     fx.enable_test(false)
     app.atmosphere._process(5)
     check(app.atmosphere.city.get_shader_parameter("reaction") == 0 and not fx.valid, "Signal decay")
+
+
+class FakeHost extends "res://scripts/desktop/desktop_host.gd":
+    var fail := false
+    var releases := 0
+
+    func capabilities() -> Dictionary:
+        return {"native": true}
+
+    func _attach() -> Error:
+        return FAILED if fail else OK
+
+    func _detach() -> void:
+        releases += 1
+
+
+func test_host(host: RefCounted) -> void:
+    check(not host.capabilities().native and host.attach(true) == ERR_UNAVAILABLE, "Standalone capability")
+    check(host.status == host.Status.STANDALONE, "Unsafe fallback")
+    var fake := FakeHost.new()
+    check(fake.attach(false) == ERR_UNAUTHORIZED, "Missing opt-in")
+    fake.fail = true
+    check(fake.attach(true) == FAILED and fake.releases == 1, "Failed attach cleanup")
+    fake.fail = false
+    check(fake.attach(true) == OK and fake.status == fake.Status.ATTACHED, "Mock attach")
+    fake.detach()
+    fake.detach()
+    check(fake.releases == 2 and fake.status == fake.Status.STANDALONE, "Mock detach")
