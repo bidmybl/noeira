@@ -1,0 +1,25 @@
+name: Godot checks
+on:
+  push:
+    branches: [main, feat/first-light]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify and unpack official Godot
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive=Godot_v4.7.2-stable_linux.x86_64.zip
+          curl --fail --location --retry 3 -o "$archive" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$archive"
+          echo "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  $archive" | sha512sum -c -
+          unzip -q "$archive"
+          echo "GODOT=$RUNNER_TEMP/${archive%.zip}" >> "$GITHUB_ENV"
+      - run: python3 tools/check.py
