@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="WorldDescriptor" format=3]
 
 [ext_resource type="Script" path="res://scripts/core/world_descriptor.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/worlds/horizon_apartment/blockout.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/worlds/horizon_apartment/apartment.tscn" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -10,5 +10,5 @@ display_name = "Horizon Apartment"
 entry_scene = ExtResource("2")
 atmosphere = &"blue_hour"
 floor_bounds = Rect2(-3.95, -2.95, 7.9, 5.95)
-obstacles = Array[Rect2]([Rect2(-2.65, 0.15, 2, 0.8), Rect2(1.075, -2.13, 1.85, 0.86)])
-views = Array[Transform3D]([Transform3D(0.968912, -0.032072, 0.245316, 0, 0.991562, 0.129634, -0.247404, -0.125604, 0.960737, 0.9, 1.6, 2.6), Transform3D(0.777573, -0.16165, 0.607659, 0, 0.96639, 0.257081, -0.628793, -0.199899, 0.751438, -0.25, 1.6, 1.52)])
+obstacles = Array[Rect2]([Rect2(-2.65, 0.15, 2, 0.8), Rect2(1.075, -2.13, 1.85, 0.86), Rect2(1.275,-0.865,0.75,0.75), Rect2(3.23,-2.08,0.4,0.4), Rect2(-4,-3,0.88,0.4), Rect2(3.12,-3,0.88,0.4), Rect2(-2.24,0.95,0.54,0.55), Rect2(-4,-1.11,0.39,2.46)])
+views = Array[Transform3D]([Transform3D(0.98275181, -0.025072937, 0.18322179, 0, 0.99076625, 0.13558114, -0.18492938, -0.13324262, 0.97367732, 0.42, 1.57, 2.69), Transform3D(0.71791067, -0.16885201, 0.67534678, 0, 0.97013732, 0.24255632, -0.69613524, -0.17413377, 0.69647194, -0.33, 1.55, 1.6)])

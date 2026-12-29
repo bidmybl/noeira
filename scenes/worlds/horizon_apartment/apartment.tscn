@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/apartment.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/objects/lamp.tscn" id="2"]
+
+[node name="HorizonApartment" type="Node3D"]
+script = ExtResource("1")
+
+[node name="DeskLamp" parent="." instance=ExtResource("2")]
+position = Vector3(-1.04, 0.78, 0.38)
+
+[node name="DeskSurface" type="Marker3D" parent="."]
+position = Vector3(-0.83, 0.78, 0.78)
+
+[node name="WindowRail" type="Marker3D" parent="."]
+position = Vector3(0, 3.13, -2.72)

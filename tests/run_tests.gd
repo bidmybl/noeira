@@ -64,6 +64,26 @@ func test_runtime(app: AppController) -> void:
     var creator := AppController.Mode.CREATOR
     var graphical := DisplayServer.get_name() != "headless"
     check(app.mode == ambient and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Unsafe startup")
+    app.controls.hide()
+    await snapshot("room")
+    var city := room.get_node("Skyline") as MultiMeshInstance3D
+    check(city.multimesh.instance_count > 100 and city.multimesh.instance_count < 900, "City budget")
+    var pieces := room.find_children("*", "MeshInstance3D", true, false)
+    check(pieces.size() < 500, "Interior mesh budget")
+    print("Interior meshes: ", pieces.size(), ", city instances: ", city.multimesh.instance_count)
+    var near_point := room.get_node("Monitor").global_position as Vector3
+    var far_point := room.get_node("NearRoof").global_position as Vector3
+    var near_start := app.view.unproject_position(near_point)
+    var far_start := app.view.unproject_position(far_point)
+    var entrance := app.view.position
+    app.view.position = world.walk(entrance, Vector3.LEFT * 0.4)
+    var near_shift := near_start.distance_to(app.view.unproject_position(near_point))
+    var far_shift := far_start.distance_to(app.view.unproject_position(far_point))
+    check(near_shift > far_shift * 10, "Parallax missing")
+    app.view.position = world.walk(app.view.position, Vector3.FORWARD * 4.5)
+    check(app.view.position.z < -1.7, "Blocked central aisle")
+    await snapshot("window")
+    app.view.position = entrance
     check(not app.switch_mode(creator), "Invalid transition accepted")
     check(not app.select_view(-1) and not app.select_view(2), "Invalid preset accepted")
     check(app.select_view(1), "Desk unavailable")
@@ -71,6 +91,7 @@ func test_runtime(app: AppController) -> void:
     check(app.view.transform.is_equal_approx(world.views[1]), "Transition failed")
     check(app.view.is_position_in_frustum(room.get_node("Monitor").global_position), "Desk framing")
     await snapshot("desk")
+    app.controls.show()
     app.drift = true
     app._process(0.5)
     check(not app.view.transform.is_equal_approx(world.views[1]), "No drift")
@@ -118,10 +139,12 @@ func test_runtime(app: AppController) -> void:
     check(root.get_camera_3d() == app.view, "Lost active camera")
     var forward := Vector3.FORWARD * 20
     check(is_equal_approx(world.walk(Vector3(-1, 1.6, 2), forward).z, 1.23), "Desk collision")
-    check(is_equal_approx(world.walk(Vector3(2, 1.6, 0), forward).z, -0.99), "Sofa collision")
+    check(is_equal_approx(world.walk(Vector3(1.65, 1.6, 2), forward).z, 0.165), "Coffee table")
+    check(is_equal_approx(world.walk(Vector3(-2, 1.6, 2), forward).z, 1.78), "Chair collision")
+    check(is_equal_approx(world.walk(Vector3(2.6, 1.6, 0), forward).z, -0.99), "Sofa collision")
     check(is_equal_approx(world.walk(Vector3.ZERO, forward).z, -2.67), "Window bound")
     check(is_equal_approx(world.walk(Vector3.ZERO, -forward).z, 2.72), "Rear bound")
-    check(is_equal_approx(world.walk(Vector3.ZERO, Vector3.RIGHT * 20).x, 3.67), "Wall bound")
+    check(is_equal_approx(world.walk(Vector3(0, 0, 2), Vector3.RIGHT * 20).x, 3.67), "Wall bound")
     print("Runtime checks: ", checks, ", failures: ", failures)
     if not failures:
         print("PASS: main scene initialized")
