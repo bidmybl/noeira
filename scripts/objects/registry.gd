@@ -32,11 +32,11 @@ func accepts(data: Dictionary, moving := false) -> bool:
         return false
     if not data.id.is_valid_identifier() or items.has(data.id) != moving:
         return false
-    if moving and items[data.id].kind != data.kind:
-        return false
     if not moving and items.size() >= LIMIT:
         return false
     if not data.kind is String or not ACTIONS.has(data.kind) or not data.on is bool:
+        return false
+    if moving and items[data.id].kind != data.kind:
         return false
     if not data.action is String or data.action not in ["", ACTIONS[data.kind]]:
         return false

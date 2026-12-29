@@ -112,6 +112,9 @@ func recover() -> void:
 
 
 func _notification(what: int) -> void:
+    # Modal dialogs temporarily take window focus while the application stays active.
+    if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and mode != Mode.IMMERSIVE:
+        return
     if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and is_node_ready():
         set_inactive(true)
     elif what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN] and is_node_ready():
@@ -136,6 +139,7 @@ func reset_world(confirmed: bool) -> void:
 
 func _exit_tree() -> void:
     host.detach()
+    OS.low_processor_usage_mode = false
     if saving and not save_timer.is_stopped():
         flush()
     _held.clear()
@@ -144,6 +148,13 @@ func _exit_tree() -> void:
 
 func _input(event: InputEvent) -> void:
     if event is InputEventKey and not event.echo:
+        if mode == Mode.AMBIENT_STANDALONE and event.pressed:
+            if event.physical_keycode == KEY_H:
+                controls.show_panel(false)
+                controls.visible = not controls.visible
+                return
+            if event.keycode == KEY_F1:
+                controls.show()
         if event.pressed and event.keycode == KEY_F11:
             var win := get_window()
             win.mode = Window.MODE_WINDOWED if win.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
@@ -211,6 +222,7 @@ func update_limit() -> void:
 
 func set_inactive(value: bool) -> void:
     inactive = value
+    OS.low_processor_usage_mode = inactive
     if inactive:
         recover()
     atmosphere.set_process(not inactive)

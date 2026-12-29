@@ -65,7 +65,8 @@ func test_runtime(app: AppController) -> void:
     var creator := AppController.Mode.CREATOR
     var graphical := DisplayServer.get_name() != "headless"
     check(app.mode == ambient and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Unsafe startup")
-    app.controls.hide()
+    key(KEY_H)
+    check(not app.controls.visible, "Hide controls")
     await snapshot("room")
     await test_climate(app, room)
     await test_audio(app)
@@ -146,9 +147,9 @@ func test_runtime(app: AppController) -> void:
     key(KEY_A)
     app.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
     check(app.mode == ambient and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Focus loss")
-    check(app.inactive and Engine.max_fps == 5 and not app.atmosphere.is_processing(), "Inactive power")
+    check(app.inactive and OS.low_processor_usage_mode and Engine.max_fps == 5 and not app.atmosphere.is_processing(), "Inactive power")
     app.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
-    check(Engine.max_fps == 30 and app.atmosphere.is_processing(), "Restore power")
+    check(not OS.low_processor_usage_mode and Engine.max_fps == 30 and app.atmosphere.is_processing(), "Restore power")
     app.set_quality(0)
     check(not app.get_node("Skylight").shadow_enabled and app.atmosphere.drops.multimesh.visible_instance_count == 400, "Low quality")
     app.set_quality(2)
@@ -301,8 +302,13 @@ func test_objects(app: AppController) -> void:
     entry.kind = "Clock"
     check(not reg.put(entry), "Incompatible binding")
     panel.select(1)
-    panel.draft.x = -2.7
-    panel.update_preview()
+    var move := InputEventMouseButton.new()
+    move.button_index = MOUSE_BUTTON_LEFT
+    move.pressed = true
+    move.position = app.view.unproject_position(Vector3(-2.7, ObjectRegistry.HEIGHT, -2.23))
+    root.push_input(move)
+    move.pressed = false
+    root.push_input(move)
     panel.commit()
     check(is_equal_approx(reg.items.prop_1.x,-2.7), "Move")
     panel.create("Clock")
@@ -311,11 +317,27 @@ func test_objects(app: AppController) -> void:
     panel.commit()
     check(reg.dispatch("prop_3","SetTint") and reg.items.prop_3.color == 1, "Decor")
     panel.select(2)
+    panel.binding.button_pressed = false
+    check(panel.draft.action.is_empty(), "Unbind clock")
+    panel.binding.button_pressed = true
+    check(panel.draft.action == "ShowWorldTime", "Bind clock")
     await snapshot("creator")
     panel.clear_draft()
     var saved := StateStore.snapshot(app)
+    for field in ["world","items","cap","quality","sensitivity","preset","hour","lamp"]:
+        var invalid := saved.duplicate(true)
+        invalid[field] = {"untrusted": "res://scripts/core/app_controller.gd"}
+        check(not StateStore.valid(invalid), "Rejected malformed " + field)
+    var malicious := saved.duplicate(true)
+    malicious.items[0].action = "res://scripts/core/app_controller.gd"
+    check(not StateStore.valid(malicious), "Rejected script path")
     check(state.write(saved), "Initial save")
-    check(reg.remove("prop_1") and not reg.remove("prop_1"), "Delete")
+    panel.select(1)
+    panel.ask_delete()
+    check(panel.confirm.visible and reg.items.size() == 3, "Delete confirmation")
+    panel.confirm.hide()
+    panel.confirm.confirmed.emit()
+    check(reg.items.size() == 2 and not reg.remove("prop_1"), "Delete")
     check(state.write(StateStore.snapshot(app)), "Backup write")
     var file := FileAccess.open(state.path, FileAccess.WRITE)
     file.store_string("{corrupt")

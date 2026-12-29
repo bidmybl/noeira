@@ -26,7 +26,9 @@ static func valid(data: Variant) -> bool:
     for key in FLAGS:
         if not data.get(key) is bool:
             return false
-    if not ObjectRegistry.number(data.get("schema"), 1, 1) or data.get("world") != "horizon_apartment":
+    if not ObjectRegistry.number(data.get("schema"), 1, 1):
+        return false
+    if not data.get("world") is String or data.world != "horizon_apartment":
         return false
     if not ObjectRegistry.number(data.get("preset"), 0, 1, true):
         return false
@@ -34,7 +36,9 @@ static func valid(data: Variant) -> bool:
         return false
     if not ObjectRegistry.number(data.get("sensitivity"), 0.0005, 0.005):
         return false
-    if not ObjectRegistry.number(data.get("quality"), 0, 2, true) or not ObjectRegistry.number(data.get("cap"), 15, 30) or int(data.cap) not in [15,30] or data.cap != int(data.cap):
+    if not ObjectRegistry.number(data.get("quality"), 0, 2, true):
+        return false
+    if not ObjectRegistry.number(data.get("cap"), 15, 30, true) or int(data.cap) not in [15,30]:
         return false
     if not data.get("items") is Array or data.items.size() > ObjectRegistry.LIMIT:
         return false
