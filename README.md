@@ -1,5 +1,5 @@
 # NOEIRA · First Light
-0.1.0-dev · Stage 02 · Horizon Apartment · Offline 3D prototype.
+0.1.0-dev · Stage 03 · Horizon Apartment · Offline 3D prototype.
 
 Use [Godot 4.7.2 stable](https://github.com/godotengine/godot/releases/tag/4.7.2-stable)
 (standard editor, official build ed1daf0bf). Verify the archive against the
@@ -34,9 +34,24 @@ selected view. F1 also returns and opens controls. Quit closes the app.
 
 [Room](docs/screenshots/room.jpg) · [Desk](docs/screenshots/desk.jpg) · [Window](docs/screenshots/window.jpg)
 
-Blue Hour is static. Clock hands and screen artwork are decorative at this stage.
+Clock hands and screen artwork are decorative at this stage.
 With a graphical display, capture the test views to Godot's user:// directory:
 
 ```sh
 godot --resolution 1920x1080 --path . --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
 ```
+
+## Stage 03 · Environment
+
+[Руководство по ручной проверке](docs/MANUAL_TEST_RU.md)
+
+F1 opens the environment controls. Dawn (06:00), Blue Hour (19:00)
+and Night (23:00) select manual time. The slider shows the target.
+Local time samples the OS clock in the current time zone once per second.
+Pause freezes atmospheric transitions and rain animation. Resume samples
+the clock again. Rain off means Clear. Reduce motion removes streaks and
+camera drift while retaining rain haze. Interior lights switches the lamp
+and shelf light independently of daylight. Restart resets to manual Blue
+Hour and Clear. All changes stay local to the session.
+
+[Dawn](docs/screenshots/dawn.jpg) · [Blue Hour](docs/screenshots/blue-hour.jpg) · [Night](docs/screenshots/night.jpg) · [Rain](docs/screenshots/rain.jpg)

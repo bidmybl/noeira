@@ -1,12 +1,12 @@
 # First Light execution status
-Stage 02 implemented, visual feedback pending. Prototype only. Later stages require approval.
+Stage 03 implemented, visual feedback pending. Prototype only. Later stages require approval.
 
 | Stage | Status | Last evidence |
 |---|---|---|
 | 00 Bootstrap | PASS | Local FL-01 and FL-13 foundation, see below |
 | 01 Runtime | PASS automated | Physical input pending |
 | 02 First World | Review | Automated PASS, see captures below |
-| 03 Environment | TODO | — |
+| 03 Environment | PASS automated | FL-04 and FL-05, desktop feedback pending |
 | 04 Objects | TODO | — |
 | 05 Shell | TODO | — |
 | 06 Audio | TODO | — |
@@ -121,3 +121,27 @@ and rail markers. Original sources recorded in assets/runtime/ASSET_MANIFEST.md.
 
 Commits: feat: build Horizon Apartment world, docs: record stage 02 validation and renders.
 Next: codex/03_ENVIRONMENT.md only after approval.
+
+## 2026-12-29 · Stage 03 · Living environment
+
+FL-04 and FL-05. Session state survives camera changes. Manual 19:00 and
+Clear on restart. Optional OS local clock, shortest cyclic transitions,
+pause and independent interior lighting. Fixed seeded pool of 1800 exterior
+streaks, with motion disabled by Reduce motion and haze retained. No API.
+
+- PASS — clean indexed copy from git checkout-index --all --prefix="$temp/"
+  then python3 tools/check.py in that directory. Import, startup and 58 checks,
+  including injected midnight wrap, bounds, pause/resume, weather and mode
+  recovery. Fixed an initial shutdown leak by passing state as signal data
+  instead of retaining it in its own callback.
+- PASS — DISPLAY=:92 godot --resolution 1920x1080 --path . --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
+  on Debian 13, Godot 4.7.2 Compatibility, Xvfb Mesa llvmpipe. 66 checks.
+  Inspected Dawn, Blue Hour, Night, Rain and F1 panel. Reduced sun specular
+  after spotting glare on the desk and reviewed the revised dawn frame.
+  See docs/screenshots/{dawn,blue-hour,night,rain}.jpg.
+- NOT RUN — Windows/Fedora physical input, hardware performance and hosted CI.
+  See MANUAL_TEST_RU.md for desktop steps. User art review pending.
+  The analog clock is decorative until object interactions.
+
+Commits: feat: add dynamic time and weather, docs: add manual testing guide and atmosphere captures.
+Next: codex/04_OBJECTS.md pending approval.
