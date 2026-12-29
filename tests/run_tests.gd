@@ -66,6 +66,7 @@ func test_runtime(app: AppController) -> void:
     check(app.mode == ambient and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Unsafe startup")
     app.controls.hide()
     await snapshot("room")
+    await test_climate(app, room)
     var city := room.get_node("Skyline") as MultiMeshInstance3D
     check(city.multimesh.instance_count > 100 and city.multimesh.instance_count < 900, "City budget")
     var pieces := room.find_children("*", "MeshInstance3D", true, false)
@@ -103,6 +104,7 @@ func test_runtime(app: AppController) -> void:
     key(KEY_F1)
     key(KEY_F1, false)
     check(app.controls.panel_open(), "F1 failed")
+    check(app.controls.panel.get_global_rect().end.y <= 720, "Controls exceed 720p")
     await snapshot("panel")
     key(KEY_ENTER)
     key(KEY_ENTER, false)
@@ -149,3 +151,80 @@ func test_runtime(app: AppController) -> void:
     if not failures:
         print("PASS: main scene initialized")
     quit(1 if failures else 0)
+
+
+func test_climate(app: AppController, room: Node3D) -> void:
+    var fake := [23.99]
+    var model := EnvironmentController.new(func(): return fake[0])
+    model.set_manual(-1)
+    check(model.target == 0.0, "Lower bound")
+    model.set_manual(25)
+    check(model.target == 23.99, "Upper bound")
+    model.set_manual(NAN)
+    check(model.target == 23.99, "Nonfinite clock")
+    model.set_local(true)
+    model.advance(5.0)
+    fake[0] = 24.01
+    model.advance(0.95)
+    model.advance(0.06)
+    check(model.hour > 23.99 and model.hour < 24, "Midnight arc")
+    model.advance(4.0)
+    check(is_equal_approx(model.hour, 0.01), "Clock wrap")
+    model.set_paused(true)
+    fake[0] = 13.0
+    model.set_rain(true)
+    model.advance(4.0)
+    check(is_equal_approx(model.hour, 0.01) and model.wetness == 0, "Pause")
+    model.set_paused(false)
+    model.advance(0.25)
+    check(model.target == 13 and model.wetness == 0.25, "Resume")
+    model.set_local(false)
+    var frozen := model.target
+    model.advance(5.0)
+    check(model.hour == frozen and not model.local, "Manual clock")
+    model.select(&"night")
+    model.advance(0.1)
+    check(model.hour != frozen and model.hour != 23.0, "Time easing")
+    model.set_paused(true)
+    var partial := model.hour
+    model.advance(1.0)
+    check(model.hour == partial, "Transition pause")
+
+    var state := app.climate
+    var sun := app.get_node("Skylight") as DirectionalLight3D
+    var drops := room.get_node("ExteriorRain") as MultiMeshInstance3D
+    var lamp := room.get_node("DeskLamp/Pool") as OmniLight3D
+    var energy := sun.light_energy
+    state.select(&"dawn")
+    state.advance(5)
+    check(state.hour == 6 and sun.light_energy > energy, "Dawn lighting")
+    await snapshot("dawn")
+    state.select(&"night")
+    state.advance(5)
+    check(state.hour == 23 and sun.light_energy < energy, "Night lighting")
+    await snapshot("night")
+    state.select(&"blue_hour")
+    state.advance(5)
+    check(state.hour == 19 and is_equal_approx(sun.light_energy, energy), "Blue Hour")
+    state.set_rain(true)
+    state.advance(2)
+    check(drops.visible and drops.multimesh.instance_count == 1800, "Bounded rain")
+    check(drops.custom_aabb.end.z < -3 and sun.light_energy < energy, "Exterior storm")
+    await snapshot("rain")
+    state.set_lights(false)
+    check(not lamp.visible and not room.get_node("ShelfLight").visible, "Interior lighting")
+    state.set_lights(true)
+    state.set_reduced(true)
+    app.drift = true
+    app._process(0.3)
+    check(not drops.visible and app.view.transform.is_equal_approx(app.world.views[0]), "Reduced motion")
+    app.drift = false
+    state.set_reduced(false)
+    check(drops.visible and lamp.visible, "Restore weather and lights")
+    app.switch_mode(AppController.Mode.IMMERSIVE)
+    app.recover()
+    check(state.raining and state.hour == 19, "Mode lost climate")
+    app.controls.hide()
+    state.set_rain(false)
+    state.advance(2)
+    check(not drops.visible and state.wetness == 0, "Clear weather")

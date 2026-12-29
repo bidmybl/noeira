@@ -13,13 +13,19 @@ var mode := Mode.AMBIENT_STANDALONE
 var preset := 0
 var sensitivity := 0.0025
 var drift := false
+var climate := EnvironmentController.new()
 var _phase := 0.0
 var _held: Dictionary[int, bool] = {}
 var _transition: Tween
 
 
 func _ready() -> void:
-    add_child(world.entry_scene.instantiate())
+    var room := world.entry_scene.instantiate() as Node3D
+    add_child(room)
+    climate.select(world.atmosphere)
+    var atmosphere := preload("res://scripts/world/atmosphere.gd").new()
+    add_child(atmosphere)
+    atmosphere.setup(climate, room)
     controls.setup(self)
     _restore_view()
 
@@ -107,7 +113,7 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
     if mode != Mode.AMBIENT_STANDALONE or (_transition and _transition.is_running()):
         return
-    if drift:
+    if drift and not climate.reduced:
         _phase += delta * 0.35
         view.transform = world.views[preset]
         view.rotation.y += sin(_phase) * 0.009

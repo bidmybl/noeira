@@ -268,6 +268,7 @@ func details() -> void:
     box(Vector3(-1.97, 0.435, 1.22), Vector3(0.54, 0.092, 0.54), "704345", "cloth", 0.042)
     box(Vector3(-1.97, 0.81, 1.455), Vector3(0.525, 0.26, 0.087), "945c48", "cloth", 0.04)
     var bounce := OmniLight3D.new()
+    bounce.name = "ShelfLight"
     bounce.position = Vector3(-3.04, 1.68, -0.39)
     bounce.light_color = Color("ffba7b")
     bounce.light_energy = 0.62
