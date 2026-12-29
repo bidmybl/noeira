@@ -1,0 +1,13 @@
+# Stage 07 — Desktop integration spike / Windows
+
+Прочитай AGENTS.md, ARCHITECTURE, FL-11, ACCEPTANCE. Критически важный этап: NOEIRA должна стать живым фоном рабочего стола, но обычный Ambient standalone не является нативной интеграцией. Не ломай системный shell ради демонстрации.
+
+- Проверь фактическую платформу, Windows version/build, session, monitor setup или Fedora desktop environment/compositor/X11 vs Wayland. Изучи официальные docs по доступным API. Обычный API SetWallpaper работает с файлом изображения, не live renderer. Если undocumented Windows shell/WorkerW approach выбран, зафиксируй нестабильность, ограниченность и точный reason; не заявляй официальную поддержку.
+- Отдели DesktopHost interface (capabilities, attach/detach, lifecycle/status/errors) от 3D runtime. Standalone provider всегда работает и не выдаёт себя за native.
+- Только если есть подходящая physical Windows dev session и пользователь явно включил experimental integration, реализуй минимальный opt-in live renderer host behind desktop icons; задача — показать живой renderer, оставить icons/taskbar/windows доступными, без глобального input seize, no always-on-top, no admin/registry changes/autostart/hidden hooks. Определи безопасный outside-wallpaper control и detach/exit. При failure верни standalone с ясным статусом. Предпочитай маленький native module/helper лишь если необходим и его можно проверить; не тянуть неподдерживаемые бинарники.
+- Без настоящей Windows с desktop session: реализуй только интерфейс, platform detection/capability и fallback + безопасный план конкретного native adapter и ручной тест; если пишешь условный экспериментальный адаптер, явно отметь непроверенным и не включай по умолчанию. Не проверяй его на Linux как подлинный native Windows.
+- Native test on actual supported configuration: attach, normal desktop usage/input, screen resizes, detach/exit, shell restart recovery when safe, app crash recovery/manual cleanup, sleep/resume if feasible. Зафиксируй OS/monitor/display latency и ограничения. Любой риск stuck input или сломанной shell = stop, disable adapter, document. Не обещай универсальное multi-monitor behavior.
+- Fedora: нормальный standalone, документация окружения и ручная проверка если доступно; native Linux desktop — отдельный будущий этап (не универсальный Wayland hack).
+- Тесты capability/noop fallback, mocked lifecycle и failure, но не выдавай их за native integration. Повторно проверь runtime.
+
+Done: FL-11 отдельно оценён, без actual evidence не PASS. STATUS, небольшие локальные коммиты напр. `feat: isolate desktop host integration`, `feat: add experimental Windows host` (второе только если он действительно реализован). Следующий codex/08_RELEASE.md.

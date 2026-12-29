@@ -1,0 +1,5 @@
+# Concept reference
+A visual target, never a runtime asset. See docs/VISUAL_DIRECTION.md for actual requirements.
+If a concept image is present, inspect it for mood, framing, material/lighting relations, density and palette. Do not copy external art, use a flat image as room background or claim this is a screenshot. If image missing, use the written description: compact studio modeled in real 3D, warm walnut desk and lamp on left; sofa and plant, cool panoramic window across right, dense layered dusk cityscape, restrained warm/cool contrast, physically plausible furniture and original style. 
+
+`horizon_apartment.png` is an original AI-generated concept reference made for this project. It is not a screenshot, 3D model, material pack, or final asset. It is more photorealistic than the initial performance-constrained 3D implementation needs to be. Recreate an original scene with similar visual intent, not the individual props exactly; omit logos, brand identifiers and unreadable text from modeled objects.
