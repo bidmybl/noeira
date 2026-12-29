@@ -1,5 +1,5 @@
 # NOEIRA · First Light
-0.1.0-dev · Stage 01 · Offline standalone 3D blockout.
+0.1.0-dev · Stage 02 · Horizon Apartment · Offline 3D prototype.
 
 Use [Godot 4.7.2 stable](https://github.com/godotengine/godot/releases/tag/4.7.2-stable)
 (standard editor, official build ed1daf0bf). Verify the archive against the
@@ -29,3 +29,14 @@ drift and set mouse sensitivity. Tab navigates controls. Enter activates
 the focused button (Explore on opening). In Explore use physical WASD and
 mouse look. Esc or focus loss releases the pointer and returns to the
 selected view. F1 also returns and opens controls. Quit closes the app.
+
+## Stage 02 renders
+
+[Room](docs/screenshots/room.jpg) · [Desk](docs/screenshots/desk.jpg) · [Window](docs/screenshots/window.jpg)
+
+Blue Hour is static. Clock hands and screen artwork are decorative at this stage.
+With a graphical display, capture the test views to Godot's user:// directory:
+
+```sh
+godot --resolution 1920x1080 --path . --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
+```

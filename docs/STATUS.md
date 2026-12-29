@@ -1,11 +1,11 @@
 # First Light execution status
-Stage 01 implemented. Prototype only. Later stages require approval.
+Stage 02 implemented, visual feedback pending. Prototype only. Later stages require approval.
 
 | Stage | Status | Last evidence |
 |---|---|---|
 | 00 Bootstrap | PASS | Local FL-01 and FL-13 foundation, see below |
 | 01 Runtime | PASS automated | Physical input pending |
-| 02 First World | TODO | — |
+| 02 First World | Review | Automated PASS, see captures below |
 | 03 Environment | TODO | — |
 | 04 Objects | TODO | — |
 | 05 Shell | TODO | — |
@@ -93,3 +93,31 @@ Update footprints when changing furniture. No new runtime assets.
 Commits: feat: implement world runtime and camera modes,
 test: verify navigation and document runtime controls.
 Next: codex/02_FIRST_WORLD.md pending approval.
+
+## 2026-12-29 · Stage 02 · Visual review pending
+
+FL-02 original Horizon Apartment geometry and static Blue Hour, FL-03 two
+reframed views at 57° vertical FOV, updated furniture clearance. Added desk
+and rail markers. Original sources recorded in assets/runtime/ASSET_MANIFEST.md.
+
+- PASS — clean indexed checkout via git checkout-index --all --prefix="$temp/"
+  in an empty temporary directory, then python3 tools/check.py there. Godot
+  4.7.2 import, startup and 37 checks. 423 interior meshes (<500), 534 city
+  instances in one MultiMesh (<900). Counts are regression limits only.
+- PASS — DISPLAY=:92 godot --resolution 1920x1080 --path . --audio-driver Dummy --script res://tests/run_tests.gd -- --capture
+  on Debian 13 Xvfb Mesa llvmpipe Compatibility. 42 checks including capture,
+  swept movement through the central aisle, furniture collisions and projected
+  monitor versus rooftop displacement. Used a generated roof marker so the
+  headless renderer needs no GPU instance buffer readback. Moved the wall
+  test off the new table and tested chair and table separately.
+- Inspected Godot renders before and after changes. Moved oversized near
+  towers farther away, added wall shelves, reduced table glare, added clock
+  ticks and monitor landscape. Final 1920×1080 JPEGs in docs/screenshots/
+  (room.jpg, desk.jpg, window.jpg). Concept never loaded by the application.
+- NOT RUN — GPU performance, physical walk test, Windows/Fedora and remote CI.
+  On desktop use F1 then Explore, walk around the chair and sofa to the
+  window, inspect skyline depth, turn back toward the desk and press Esc.
+  Skyline and furnishings remain stylized. User visual acceptance pending.
+
+Commits: feat: build Horizon Apartment world, docs: record stage 02 validation and renders.
+Next: codex/03_ENVIRONMENT.md only after approval.
