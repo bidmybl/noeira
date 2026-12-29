@@ -2,6 +2,8 @@ extends VBoxContainer
 
 const LABELS := {
     "scene": "Atmosphere", "prefs": "Settings",
+    "signal": "Test signal   ·   System audio unavailable",
+    "intensity": "Window response",
     "reset": "Reset world", "creator": "Creator",
     "open": "Controls   F1", "enter": "Explore   ·   WASD + mouse   ·   Esc to return",
     "room": "Room", "desk": "Desk", "drift": "Camera drift",
@@ -88,6 +90,17 @@ func setup(app: AppController) -> void:
     var fullscreen := Label.new()
     fullscreen.text = "F11   ·   Fullscreen"
     prefs.add_child(fullscreen)
+    var features := app.atmosphere.features
+    var test := toggle(prefs, "signal", features.enable_test)
+    var intensity := HSlider.new()
+    intensity.max_value = 1
+    intensity.step = 0.05
+    intensity.value = features.intensity
+    intensity.tooltip_text = LABELS.intensity
+    intensity.editable = false
+    intensity.value_changed.connect(func(value: float): features.intensity = value)
+    test.toggled.connect(func(enabled: bool): intensity.editable = enabled)
+    prefs.add_child(intensity)
     explore = button(column, "enter", app.switch_mode.bind(AppController.Mode.IMMERSIVE))
     button(column, "creator", func():
         app.switch_mode(AppController.Mode.IMMERSIVE)

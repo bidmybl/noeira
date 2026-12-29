@@ -68,6 +68,7 @@ func test_runtime(app: AppController) -> void:
     app.controls.hide()
     await snapshot("room")
     await test_climate(app, room)
+    await test_audio(app)
     var city := room.get_node("Skyline") as MultiMeshInstance3D
     check(city.multimesh.instance_count > 100 and city.multimesh.instance_count < 900, "City budget")
     var pieces := room.find_children("*", "MeshInstance3D", true, false)
@@ -333,3 +334,27 @@ func test_objects(app: AppController) -> void:
     check(reg.items.size() == 3, "Reset without confirmation")
     for suffix in ["", ".bak"]:
         DirAccess.remove_absolute(state.path + suffix)
+
+
+func test_audio(app: AppController) -> void:
+    var fx := app.atmosphere.features
+    var twin := preload("res://scripts/audio/audio_feature_source.gd").new()
+    check(fx.sample(0.2,false) == 0 and not fx.valid, "Audio default")
+    fx.enable_test(true)
+    twin.enable_test(true)
+    check(fx.sample(0.1,false) == twin.sample(0.1,false) and fx.valid, "Determinism")
+    twin.intensity = 4
+    check(twin.smooth(Vector3(5,2,9),9,true) <= 0.18001 and twin.bands == Vector3.ONE, "Clamp")
+    check(twin.smooth(Vector3(-2,-3,-1),9,true) == 0, "Negative bands")
+    twin.smooth(Vector3.ONE,0.5,true)
+    check(twin.smooth(Vector3(NAN,0,0),5,true) == 0 and not twin.valid, "Disconnect")
+    fx.intensity = 1
+    app.atmosphere._process(0.5)
+    var gain: float = app.atmosphere.city.get_shader_parameter("reaction")
+    check(gain > 0 and gain <= 0.18, "Emission response")
+    await snapshot("reactive")
+    check(fx.sample(5,true) == 0 and not fx.valid, "Reduced motion signal")
+    fx.sample(0.2,false)
+    fx.enable_test(false)
+    app.atmosphere._process(5)
+    check(app.atmosphere.city.get_shader_parameter("reaction") == 0 and not fx.valid, "Signal decay")

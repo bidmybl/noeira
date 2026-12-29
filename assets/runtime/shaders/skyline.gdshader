@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded;
 uniform float day;
+uniform float reaction;
 uniform float twilight;
 uniform float wet;
 varying vec3 world;
@@ -27,7 +28,7 @@ void fragment() {
     float lit = step(0.73+seed*0.14,r);
     vec2 mask = 1.0-smoothstep(vec2(0.19,0.18),vec2(0.29,0.29),uv);
     vec3 lamp = mix(vec3(1.0,0.68,0.40),vec3(0.65,0.81,1.0),step(0.96,r));
-    base += mask.x*mask.y*(1.0-abs(face.y))*mix(vec3(0.04,0.06,0.09),lamp*(0.92-0.8*day),lit);
+    base += mask.x*mask.y*(1.0-abs(face.y))*mix(vec3(0.04,0.06,0.09),lamp*(0.92-0.8*day)*(1.0+reaction),lit);
     float fog = clamp(depth*0.86 + smoothstep(0.0,65.0,-world.y)*0.24,0.0,0.93);
     vec3 haze = mix(vec3(0.12,0.16,0.28),vec3(0.69,0.78,0.86),day);
     haze = mix(haze,vec3(0.59,0.52,0.63),twilight);

@@ -9,6 +9,7 @@ var shelf: OmniLight3D
 var drops := MultiMeshInstance3D.new()
 var rain := ShaderMaterial.new()
 var elapsed := 0.0
+var features := preload("res://scripts/audio/audio_feature_source.gd").new()
 
 
 func setup(source: EnvironmentController, room: Node3D) -> void:
@@ -47,6 +48,8 @@ func build_rain(room: Node3D) -> void:
 
 func _process(delta: float) -> void:
     state.advance(delta)
+    if features.source != features.Source.OFF or features.bands != Vector3.ZERO:
+        city.set_shader_parameter("reaction", features.sample(delta, state.reduced))
     if drops.visible and not state.paused:
         elapsed += delta
         rain.set_shader_parameter("phase", elapsed)

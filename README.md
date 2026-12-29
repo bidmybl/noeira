@@ -66,3 +66,9 @@ Settings offers Ambient 15/30 FPS and Low (400 rain streaks, no shadows),
 Medium (1000 with shadows), High (1800 with shadows and 2× MSAA). Explore
 targets 60. F11 toggles fullscreen. Esc exits fullscreen. Unfocused windows
 request 5 FPS and stop weather updates.
+
+Settings → Test signal enables a deterministic, silent three-band envelope
+for the city windows. The slider scales the response (up to 18% additional
+lit-window emission). Reduce motion or disable the signal to fade it out.
+It starts off every run. System audio is unavailable. No microphone,
+audio capture, recording, playback or transmission is used.

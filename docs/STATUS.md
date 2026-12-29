@@ -9,7 +9,7 @@ Stage 03 implemented, visual feedback pending. Prototype only. Later stages requ
 | 03 Environment | PASS automated | FL-04 and FL-05, desktop feedback pending |
 | 04 Objects | PASS automated | Creator, backup and restart |
 | 05 Shell | PASS automated | Theme, resize, quality, power |
-| 06 Audio | TODO | — |
+| 06 Audio | PASS test signal | Real loopback unavailable |
 | 07 Desktop | TODO | — |
 | 08 Release | TODO | — |
 
@@ -166,3 +166,12 @@ small.png and settings.png at 1920×1080 and 1280×720. Tabs fit. Tested F1,
 Enter, Esc, focus release, inactive 5 FPS setting and restoration, presets
 and 15/30/60 limits. These are configuration checks, not measured FPS.
 Desktop occlusion detection unavailable. Next: opt-in signal visualization.
+
+## Stage 06 · FL-10 partial
+
+Off by default. Synthetic bounded features drive lit windows only. PASS
+godot --headless --script res://tests/run_tests.gd (98) and Stage 04 GUI
+command (112). Compared user://room.png and reactive.png, changed illuminated
+windows, 15373 different pixels (ImageMagick compare -metric AE). Debian
+container has no /dev/snd, Pulse socket or PipeWire endpoint. No microphone
+substitute. Physical system loopback NOT RUN. Next: host capabilities.
